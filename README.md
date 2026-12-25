@@ -20,6 +20,8 @@ One public Flutterwave webhook endpoint that routes each event to the right app.
 6. In each app, add `examples/verify-hub-signature.ts` as its internal route with the same secret.
 7. Make sure each app puts its tag in `tx_ref` (`mailco_<id>`) or `meta: { app: "mailco" }`.
 
+**Subscription renewals:** Flutterwave generates its own `tx_ref` for renewal charges, so they have no tag. Set `<TAG>_PLAN_IDS` (comma-separated Flutterwave plan ids) per app and the hub routes them by plan. A plan id listed under two apps stays unrouted rather than guessing. To find the right field and id, open an unrouted renewal in the dashboard and read its payload.
+
 **Retries need the every-minute cron in `vercel.json`, which requires Vercel Pro.** On Hobby, change the schedule to daily, or call `GET /api/cron/retry` with `Authorization: Bearer $CRON_SECRET` from an external scheduler.
 
 **First sign-in:** enter the password, scan the QR code that appears, and confirm with a code. That saves your 2FA secret permanently. After that, sign-in is password, then code. Do this right after deploying, since whoever finishes the first sign-in owns the 2FA.

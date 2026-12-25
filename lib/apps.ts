@@ -1,4 +1,4 @@
-export type AppRoute = { tag: string; url: string; secret: string };
+export type AppRoute = { tag: string; url: string; secret: string; planIds: string[] };
 
 const TAG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -34,7 +34,9 @@ export function loadRoutes(): { routes: Map<string, AppRoute>; problems: string[
       problems.push(`${tag}: ${key}_FORWARD_URL must use https`);
       continue;
     }
-    routes.set(tag, { tag, url: parsed.toString(), secret });
+    // Optional: Flutterwave plan ids owned by this app. Used to route renewals, whose tx_ref the provider generates (no tag).
+    const planIds = (process.env[`${key}_PLAN_IDS`] ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    routes.set(tag, { tag, url: parsed.toString(), secret, planIds });
   }
   return { routes, problems };
 }
@@ -56,7 +58,24 @@ export function extractTag(payload: unknown): { tag: string; txRef: string } {
     fromMeta = (meta as Record<string, unknown>).app;
   }
   const tag = typeof fromMeta === "string" ? fromMeta.trim().toLowerCase() : "";
-  return { tag: TAG_RE.test(tag) ? tag : "", txRef };
+  if (TAG_RE.test(tag)) return { tag, txRef };
+
+  return { tag: tagFromPlan(data), txRef };
+}
+
+/**
+ * Renewals of a subscription carry a provider-generated tx_ref, so there is no prefix to read.
+ * Fall back to the payment plan id, matched against <TAG>_PLAN_IDS. The exact field varies, so check the likely ones.
+ */
+export function tagFromPlan(data: Record<string, any>): string {
+  const candidates = [data.plan, data.plan_id, data.planId, data.payment_plan, data.paymentplan, data.paymentPlan, data.subscription?.plan, data.subscription?.plan_id];
+  const ids = candidates
+    .map((c) => (c && typeof c === "object" ? c.id : c))
+    .filter((c) => c !== undefined && c !== null && c !== "")
+    .map((c) => String(c));
+  if (ids.length === 0) return "";
+  const hits = [...loadRoutes().routes.values()].filter((r) => r.planIds.some((p) => ids.includes(p)));
+  return hits.length === 1 ? hits[0].tag : ""; // ambiguous or unknown: leave unrouted rather than guess
 }
 
 /** Paystack: tag from data.reference prefix ("mailco_123"), then data.metadata.app (object or JSON string). */
