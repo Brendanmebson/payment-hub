@@ -191,3 +191,6 @@ html, body { overflow-x:clip; }
   .snip pre { font-size:11.5px; }
   h2 { margin-top:26px; }
 }
+
+.install { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); max-width:460px; margin:0 auto; display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--card); border:1px solid var(--line); border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,.18); z-index:50; }
+.install span { flex:1; font-size:13px; }
