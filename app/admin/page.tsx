@@ -66,6 +66,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Se
       <header>
         <h1>Payment hub</h1>
         <a href="/admin/products">Products →</a>
+        <a href="/admin/settings">Settings</a>
         <a href="/admin/analytics">Payments &amp; totals →</a>
         <ActionButton url="/api/admin/logout" label="Sign out" redirectTo="/login" />
       </header>
