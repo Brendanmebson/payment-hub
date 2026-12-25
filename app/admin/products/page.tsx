@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ProductIcon } from "@/components/ProductIcon";
-import { loadRoutes } from "@/lib/apps";
-import { COOKIE_NAME, isAdmin } from "@/lib/auth";
-import { getProducts } from "@/lib/products";
-import { listRecent } from "@/lib/store";
+import { ProductIcon } from "@/components/products/ProductIcon";
+import { loadRoutes } from "@/lib/apps/routes";
+import { COOKIE_NAME, isAdmin } from "@/lib/auth/session";
+import { getProducts } from "@/lib/apps/products";
+import { listRecent } from "@/lib/core/store";
 
 export const dynamic = "force-dynamic";
 

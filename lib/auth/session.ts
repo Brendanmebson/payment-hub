@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { hmacHex, safeEqual } from "./crypto";
-import { redis } from "./store";
+import { hmacHex, safeEqual } from "@/lib/core/crypto";
+import { redis } from "@/lib/core/store";
 
 const SESSION_IDLE_SECONDS = 30 * 60;
 export const COOKIE_NAME = process.env.NODE_ENV === "production" ? "__Host-hub_session" : "hub_session";

@@ -1,6 +1,6 @@
-import { COOKIE_NAME, clientIp, isAdmin, readCookie, sameOrigin, withinLimit } from "@/lib/auth";
-import { redis } from "@/lib/store";
-import { verifyTotp } from "@/lib/totp";
+import { COOKIE_NAME, clientIp, isAdmin, readCookie, sameOrigin, withinLimit } from "@/lib/auth/session";
+import { redis } from "@/lib/core/store";
+import { verifyTotp } from "@/lib/auth/totp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

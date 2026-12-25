@@ -1,6 +1,6 @@
-import { COOKIE_NAME, isAdmin, readCookie, sameOrigin } from "@/lib/auth";
-import { loadRoutes } from "@/lib/apps";
-import { cleanProduct, getProduct, saveProduct } from "@/lib/products";
+import { COOKIE_NAME, isAdmin, readCookie, sameOrigin } from "@/lib/auth/session";
+import { loadRoutes } from "@/lib/apps/routes";
+import { cleanProduct, getProduct, saveProduct } from "@/lib/apps/products";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

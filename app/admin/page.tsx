@@ -1,19 +1,18 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ActionButton } from "@/components/ActionButton";
-import { CopyButton } from "@/components/CopyButton";
-import { agentPrompt } from "@/lib/agentPrompt";
-import { loadRoutes } from "@/lib/apps";
-import { COOKIE_NAME, isAdmin } from "@/lib/auth";
-import { flutterwaveHashes, paystackKeys } from "@/lib/providers";
-import { listRecent } from "@/lib/store";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { agentPrompt } from "@/lib/apps/agentPrompt";
+import { loadRoutes } from "@/lib/apps/routes";
+import { COOKIE_NAME, isAdmin } from "@/lib/auth/session";
+import { flutterwaveHashes, paystackKeys } from "@/lib/payments/providers";
+import { formatMoney, formatTime } from "@/lib/core/format";
+import { hubUrl } from "@/lib/core/hubUrl";
+import { listRecent } from "@/lib/core/store";
 
 export const dynamic = "force-dynamic";
 
-const fmt = (t?: number) => (t ? new Date(t).toISOString().replace("T", " ").slice(0, 19) + "Z" : "–");
-
-const money = (e: { amountMinor?: number; currency?: string }) =>
-  e.amountMinor === undefined ? "–" : `${(e.amountMinor / 100).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${e.currency ?? ""}`.trim();
+const money = (e: { amountMinor?: number; currency?: string }) => (e.amountMinor === undefined ? "–" : formatMoney(e.amountMinor, e.currency));
 
 type Search = { q?: string; status?: string; provider?: string; mode?: string };
 
@@ -25,12 +24,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Se
   const events = await listRecent(100);
   const { routes, problems } = loadRoutes();
 
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
-  // Providers need the PUBLIC address. HUB_PUBLIC_URL wins, then Vercel's production domain, then whatever you are browsing.
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const base = (process.env.HUB_PUBLIC_URL?.trim().replace(/\/+$/, "") || (vercelProd ? `https://${vercelProd}` : host ? `${proto}://${host}` : "https://<your-hub-domain>"));
+  const base = hubUrl(await headers());
   const isLocalBase = /\/\/localhost/.test(base);
   const q = sp.q?.trim().toLowerCase() ?? "";
   const shown = events.filter((e) =>
@@ -201,7 +195,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Se
             {shown.map((e, i) => (
               <tr key={e.id}>
                 <td data-label="S/N" className="muted">{i + 1}</td>
-                <td data-label="Received" className="mono">{fmt(e.receivedAt)}</td>
+                <td data-label="Received" className="mono">{formatTime(e.receivedAt)}</td>
                 <td data-label="Provider">{e.provider ?? "flutterwave"}</td>
                 <td data-label="Event">{e.event}</td>
                 <td data-label="Amount" className="mono">{money(e)}{e.amountMinor !== undefined && <CopyButton text={(e.amountMinor / 100).toFixed(2)} label="amount" />}{e.live === false && <span className="tag pending" style={{ marginLeft: 6 }}>test</span>}</td>
@@ -210,7 +204,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Se
                 <td data-label="Status">
                   <span className={`tag ${e.status}`}>{e.status}</span>
                   {e.lastError && <div className="muted">{e.lastError}</div>}
-                  {e.status === "pending" && <div className="muted">next {fmt(e.nextAttemptAt)}</div>}
+                  {e.status === "pending" && <div className="muted">next {formatTime(e.nextAttemptAt)}</div>}
                   <details>
                     <summary>payload</summary>
                     <div className="muted" style={{ marginTop: 6 }}>

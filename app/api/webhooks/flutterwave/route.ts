@@ -1,7 +1,7 @@
-import { safeEqual } from "@/lib/crypto";
-import { extractTag } from "@/lib/apps";
-import { flutterwaveHashes } from "@/lib/providers";
-import { ingest, MAX_BODY, parseFlutterwaveFields } from "@/lib/ingest";
+import { safeEqual } from "@/lib/core/crypto";
+import { extractTag } from "@/lib/apps/routes";
+import { flutterwaveHashes } from "@/lib/payments/providers";
+import { ingest, MAX_BODY, parseFlutterwaveFields } from "@/lib/payments/ingest";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

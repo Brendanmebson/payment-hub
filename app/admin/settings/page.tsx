@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ChangeAuthForm } from "@/components/ChangeAuthForm";
-import { COOKIE_NAME, isAdmin } from "@/lib/auth";
+import { ChangeAuthForm } from "@/components/auth/ChangeAuthForm";
+import { COOKIE_NAME, isAdmin } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 

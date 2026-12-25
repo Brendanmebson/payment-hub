@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import QRCode from "qrcode";
-import { COOKIE_NAME, clientIp, isAdmin, readCookie, sameOrigin, withinLimit } from "@/lib/auth";
-import { getTotpSecret } from "@/lib/mfa";
-import { redis } from "@/lib/store";
-import { newTotpSecret, otpauthUri, verifyTotp } from "@/lib/totp";
+import { COOKIE_NAME, clientIp, isAdmin, readCookie, sameOrigin, withinLimit } from "@/lib/auth/session";
+import { getTotpSecret } from "@/lib/auth/mfa";
+import { redis } from "@/lib/core/store";
+import { newTotpSecret, otpauthUri, verifyTotp } from "@/lib/auth/totp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

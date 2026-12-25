@@ -1,4 +1,4 @@
-import { redis } from "./store";
+import { redis } from "@/lib/core/store";
 
 /** Display details for an app. Routing itself still comes from env (HUB_APPS); this is only labels, icon and links. */
 export type Product = {

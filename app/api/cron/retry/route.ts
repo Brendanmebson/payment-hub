@@ -1,6 +1,6 @@
-import { safeEqual } from "@/lib/crypto";
-import { attemptDelivery } from "@/lib/forward";
-import { dueIds } from "@/lib/store";
+import { safeEqual } from "@/lib/core/crypto";
+import { attemptDelivery } from "@/lib/payments/forward";
+import { dueIds } from "@/lib/core/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,21 +1,21 @@
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { ActionButton } from "@/components/ActionButton";
-import { CopyButton } from "@/components/CopyButton";
-import { ProductForm } from "@/components/ProductForm";
-import { ProductIcon } from "@/components/ProductIcon";
-import { agentPrompt } from "@/lib/agentPrompt";
-import { loadRoutes } from "@/lib/apps";
-import { COOKIE_NAME, isAdmin } from "@/lib/auth";
-import { queryPayments, summarize } from "@/lib/ledger";
-import { getProduct } from "@/lib/products";
-import { listRecent } from "@/lib/store";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { ProductForm } from "@/components/products/ProductForm";
+import { ProductIcon } from "@/components/products/ProductIcon";
+import { agentPrompt } from "@/lib/apps/agentPrompt";
+import { loadRoutes } from "@/lib/apps/routes";
+import { COOKIE_NAME, isAdmin } from "@/lib/auth/session";
+import { queryPayments, summarize } from "@/lib/payments/ledger";
+import { getProduct } from "@/lib/apps/products";
+import { formatMoney, formatTime } from "@/lib/core/format";
+import { hubUrl } from "@/lib/core/hubUrl";
+import { listRecent } from "@/lib/core/store";
 
 export const dynamic = "force-dynamic";
 
-const fmt = (t?: number) => (t ? new Date(t).toISOString().replace("T", " ").slice(0, 19) + "Z" : "–");
-const money = (minor: number, cur: string) => `${(minor / 100).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`.trim();
 
 export default async function ProductPage({ params }: { params: Promise<{ tag: string }> }) {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
@@ -34,10 +34,8 @@ export default async function ProductPage({ params }: { params: Promise<{ tag: s
   const count = (s: string) => mine.filter((e) => e.status === s).length;
   const totals = summarize(payments);
   const KEY = tag.toUpperCase().replace(/-/g, "_");
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
-  const hubUrl = process.env.HUB_PUBLIC_URL?.trim().replace(/\/+$/, "") || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : host ? `${host.startsWith("localhost") ? "http" : "https"}://${host}` : "https://<your-hub-domain>");
-  const brief = agentPrompt({ tag, hubUrl, forwardUrl: route.url, planIds: route.planIds });
+  const hub = hubUrl(await headers());
+  const brief = agentPrompt({ tag, hubUrl: hub, forwardUrl: route.url, planIds: route.planIds });
   const snippet = `// In ${product.name || tag}: start every payment reference with the tag\ntx_ref: "${tag}_" + orderId,          // Flutterwave\nreference: "${tag}_" + orderId,        // Paystack`;
 
   return (
@@ -63,7 +61,7 @@ export default async function ProductPage({ params }: { params: Promise<{ tag: s
         <div className="card stat"><div className="n pending">{count("pending")}</div><div className="l">Pending retry</div></div>
         <div className="card stat"><div className="n failed">{count("failed")}</div><div className="l">Failed</div></div>
         {totals.map((t) => (
-          <div className="card stat" key={t.currency}><div className="n">{money(t.totalMinor, t.currency)}</div><div className="l">Live revenue · {t.count} payments</div></div>
+          <div className="card stat" key={t.currency}><div className="n">{formatMoney(t.totalMinor, t.currency)}</div><div className="l">Live revenue · {t.count} payments</div></div>
         ))}
       </div>
 
@@ -105,9 +103,9 @@ export default async function ProductPage({ params }: { params: Promise<{ tag: s
           <tbody>
             {mine.slice(0, 30).map((e) => (
               <tr key={e.id}>
-                <td className="mono" data-label="Received">{fmt(e.receivedAt)}</td>
+                <td className="mono" data-label="Received">{formatTime(e.receivedAt)}</td>
                 <td data-label="Event">{e.event}{e.live === false && <span className="tag pending" style={{ marginLeft: 6 }}>test</span>}</td>
-                <td className="mono" data-label="Amount">{e.amountMinor === undefined ? "–" : money(e.amountMinor, e.currency ?? "")}</td>
+                <td className="mono" data-label="Amount">{e.amountMinor === undefined ? "–" : formatMoney(e.amountMinor, e.currency ?? "")}</td>
                 <td className="mono" data-label="tx_ref">{e.txRef || "–"}</td>
                 <td data-label="Status">
                   <span className={`tag ${e.status}`}>{e.status}</span>

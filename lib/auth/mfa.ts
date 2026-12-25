@@ -1,4 +1,4 @@
-import { redis } from "./store";
+import { redis } from "@/lib/core/store";
 
 /** Env var wins (for pinned setups); otherwise the secret saved during first-time enrolment. */
 export async function getTotpSecret(): Promise<string | null> {

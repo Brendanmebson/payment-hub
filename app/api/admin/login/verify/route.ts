@@ -1,7 +1,7 @@
-import { COOKIE_NAME, clientIp, createSession, ipAllowed, sameOrigin, withinLimit } from "@/lib/auth";
-import { getPending, getTotpSecret } from "@/lib/mfa";
-import { redis } from "@/lib/store";
-import { verifyTotp } from "@/lib/totp";
+import { COOKIE_NAME, clientIp, createSession, ipAllowed, sameOrigin, withinLimit } from "@/lib/auth/session";
+import { getPending, getTotpSecret } from "@/lib/auth/mfa";
+import { redis } from "@/lib/core/store";
+import { verifyTotp } from "@/lib/auth/totp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,9 +1,9 @@
 import { after } from "next/server";
-import { sha256 } from "@/lib/crypto";
-import { loadRoutes } from "@/lib/apps";
-import { attemptDelivery } from "@/lib/forward";
-import { recordPayment } from "@/lib/ledger";
-import { createEvent, type HubEvent, type Provider } from "@/lib/store";
+import { sha256 } from "@/lib/core/crypto";
+import { loadRoutes } from "@/lib/apps/routes";
+import { attemptDelivery } from "@/lib/payments/forward";
+import { recordPayment } from "@/lib/payments/ledger";
+import { createEvent, type HubEvent, type Provider } from "@/lib/core/store";
 
 export const MAX_BODY = 256 * 1024;
 

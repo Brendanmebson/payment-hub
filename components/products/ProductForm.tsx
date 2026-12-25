@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ProductIcon } from "./ProductIcon";
+import { ProductIcon } from "@/components/products/ProductIcon";
 
 type Props = { tag: string; name?: string; description?: string; link?: string; icon?: string };
 

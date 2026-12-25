@@ -1,4 +1,4 @@
-import { COOKIE_NAME, destroySession, readCookie, sameOrigin } from "@/lib/auth";
+import { COOKIE_NAME, destroySession, readCookie, sameOrigin } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

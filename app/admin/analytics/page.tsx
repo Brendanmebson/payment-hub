@@ -1,16 +1,14 @@
 import Link from "next/link";
-import { CopyButton } from "@/components/CopyButton";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { COOKIE_NAME, isAdmin } from "@/lib/auth";
-import { parseDate, parseMode, queryPayments, summarize, type Bucket } from "@/lib/ledger";
+import { formatMoney } from "@/lib/core/format";
+import { COOKIE_NAME, isAdmin } from "@/lib/auth/session";
+import { parseDate, parseMode, queryPayments, summarize, type Bucket } from "@/lib/payments/ledger";
 
 export const dynamic = "force-dynamic";
 
 type Search = { from?: string; to?: string; app?: string; currency?: string; mode?: string };
-
-const money = (minor: number, cur: string) =>
-  `${(minor / 100).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`;
 
 function Table({ title, rows, cur, keyLabel }: { title: string; rows: Bucket[]; cur: string; keyLabel: string }) {
   return (
@@ -21,9 +19,9 @@ function Table({ title, rows, cur, keyLabel }: { title: string; rows: Bucket[]; 
         <tbody>
           {rows.map((b) => (
             <tr key={b.key}>
-              <td className="mono">{keyLabel === "Amount" ? money(Number(b.key), cur) : b.key}{keyLabel === "Amount" && <CopyButton text={(Number(b.key) / 100).toFixed(2)} label="amount" />}</td>
+              <td className="mono">{keyLabel === "Amount" ? formatMoney(Number(b.key), cur) : b.key}{keyLabel === "Amount" && <CopyButton text={(Number(b.key) / 100).toFixed(2)} label="amount" />}</td>
               <td>{b.count}</td>
-              <td className="mono">{money(b.totalMinor, cur)}<CopyButton text={(b.totalMinor / 100).toFixed(2)} label="total" /></td>
+              <td className="mono">{formatMoney(b.totalMinor, cur)}<CopyButton text={(b.totalMinor / 100).toFixed(2)} label="total" /></td>
             </tr>
           ))}
         </tbody>
@@ -84,9 +82,9 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         <section key={s.currency}>
           <h2>{s.currency || "(no currency)"}</h2>
           <div className="card totals">
-            <div><div className="muted">Total</div><strong className="big">{money(s.totalMinor, s.currency)}</strong><CopyButton text={(s.totalMinor / 100).toFixed(2)} label="total" /></div>
+            <div><div className="muted">Total</div><strong className="big">{formatMoney(s.totalMinor, s.currency)}</strong><CopyButton text={(s.totalMinor / 100).toFixed(2)} label="total" /></div>
             <div><div className="muted">Payments</div><strong className="big">{s.count}</strong><CopyButton text={String(s.count)} label="payment count" /></div>
-            <div><div className="muted">Average</div><strong className="big">{money(s.averageMinor, s.currency)}</strong><CopyButton text={(s.averageMinor / 100).toFixed(2)} label="average" /></div>
+            <div><div className="muted">Average</div><strong className="big">{formatMoney(s.averageMinor, s.currency)}</strong><CopyButton text={(s.averageMinor / 100).toFixed(2)} label="average" /></div>
           </div>
           <div className="grid-tables">
             <Table title="By amount: how many payments were exactly this much" rows={s.byAmount} cur={s.currency} keyLabel="Amount" />

@@ -1,7 +1,7 @@
-import { safeEqual, hmacSha512Hex } from "@/lib/crypto";
-import { extractPaystackTag } from "@/lib/apps";
-import { ingest, MAX_BODY, parsePaystackFields } from "@/lib/ingest";
-import { paystackKeys } from "@/lib/providers";
+import { safeEqual, hmacSha512Hex } from "@/lib/core/crypto";
+import { extractPaystackTag } from "@/lib/apps/routes";
+import { ingest, MAX_BODY, parsePaystackFields } from "@/lib/payments/ingest";
+import { paystackKeys } from "@/lib/payments/providers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

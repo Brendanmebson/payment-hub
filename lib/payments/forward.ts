@@ -1,6 +1,6 @@
-import { hmacHex } from "./crypto";
-import { loadRoutes } from "./apps";
-import { acquireLock, getEvent, saveEvent, type HubEvent } from "./store";
+import { hmacHex } from "@/lib/core/crypto";
+import { loadRoutes } from "@/lib/apps/routes";
+import { acquireLock, getEvent, saveEvent, type HubEvent } from "@/lib/core/store";
 
 const BACKOFF_SECONDS = [60, 300, 900, 3600, 21600]; // after attempts 1..5
 export const MAX_ATTEMPTS = BACKOFF_SECONDS.length + 1;

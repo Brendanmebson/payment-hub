@@ -40,8 +40,8 @@ function memoryRedis(): Redis {
 let client: Redis | undefined;
 export function redis(): Redis {
   if (!client) {
-    const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
-    const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
+    const url = process.env.KV_REST_API_URL;
+    const token = process.env.KV_REST_API_TOKEN;
     if (!url || !token) {
       if (process.env.NODE_ENV === "production") throw new Error("Redis is not configured");
       return memoryRedis();

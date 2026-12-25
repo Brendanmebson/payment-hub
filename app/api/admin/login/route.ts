@@ -1,10 +1,10 @@
 import { randomBytes } from "node:crypto";
 import QRCode from "qrcode";
-import { clientIp, ipAllowed, sameOrigin, withinLimit } from "@/lib/auth";
-import { getTotpSecret } from "@/lib/mfa";
-import { verifyPassword } from "@/lib/password";
-import { redis } from "@/lib/store";
-import { newTotpSecret, otpauthUri } from "@/lib/totp";
+import { clientIp, ipAllowed, sameOrigin, withinLimit } from "@/lib/auth/session";
+import { getTotpSecret } from "@/lib/auth/mfa";
+import { verifyPassword } from "@/lib/auth/password";
+import { redis } from "@/lib/core/store";
+import { newTotpSecret, otpauthUri } from "@/lib/auth/totp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

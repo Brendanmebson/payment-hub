@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CopyButton } from "./CopyButton";
+import { CopyButton } from "@/components/ui/CopyButton";
 
 type Step =
   | { name: "password" }

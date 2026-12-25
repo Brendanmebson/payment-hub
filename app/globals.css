@@ -1,3 +1,8 @@
+/*
+  Contents: tokens and base elements, cards and tables, copy buttons and stat tiles, how-to panel,
+  layout helpers, responsive (tablet, phone), products, mobile polish.
+  Keep media queries after the rules they override.
+*/
 :root {
   color-scheme: light dark;
   --bg:#fff; --fg:#0a0a0a; --mut:#6b6b6b; --line:#e5e5e5; --card:#fff; --soft:#f5f5f5;
@@ -21,7 +26,7 @@ button:hover:not(:disabled) { border-color:var(--fg); }
 button:disabled { opacity:.5; cursor:default; }
 button.primary { background:var(--acc); color:var(--acc-fg); border-color:var(--acc); font-weight:600; }
 button.primary:hover:not(:disabled) { background:var(--fg); border-color:var(--fg); color:var(--bg); }
-input,select { font:inherit; width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:4px; background:var(--card); color:var(--fg); }
+input,select { font:inherit; height:38px; width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:4px; background:var(--card); color:var(--fg); }
 input:focus,select:focus { outline:none; border-color:var(--acc); }
 button:focus-visible,summary:focus-visible,a:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
 label { display:block; font-size:12px; color:var(--mut); margin:14px 0 4px; }
@@ -108,7 +113,7 @@ table.stack td[data-label="Status"] { min-width:200px; }
   .totals .big { font-size:20px; }
 
   /* Touch targets, and 16px inputs so iOS doesn't zoom on focus */
-  input,select { font-size:16px; padding:11px 12px; }
+  input,select { font-size:16px; padding:0 12px; height:44px; }
   button { padding:10px 14px; min-height:40px; }
   button.copy { padding:6px 10px; min-height:32px; margin-left:4px; }
   summary { padding:4px 0; }
@@ -120,13 +125,14 @@ table.stack td[data-label="Status"] { min-width:200px; }
   table.stack tr:last-child { border-bottom:0; }
   table.stack td { position:relative; padding:6px 0 6px 96px; border:0; min-width:0; }
   table.stack td[data-label]::before { content:attr(data-label); position:absolute; left:0; top:6px; width:84px; color:var(--mut); font-size:12px; font-weight:500; line-height:1.55; }
-  table.stack td[data-label]:not([data-label="Status"]) { white-space:normal; }
-  table.stack td.mono { word-break:break-all; }
+  table.stack td[data-label]:not([data-label="Status"]) { white-space:normal; word-break:break-all; overflow-wrap:anywhere; }
   table.stack td[data-label="Status"] { min-width:0; }
   table.stack td[colspan] { padding-left:0; }
   table.stack td.cell-actions { padding-left:0; padding-top:8px; }
   table.stack td.cell-actions:empty { display:none; }
   .wide { width:auto; left:0; transform:none; }
+  .grid-tables td { white-space:normal; }
+  .grid-tables th, .grid-tables td { padding:9px 8px; }
   .scroll { overflow-x:visible; }
   .card.scroll:has(table:not(.stack)) { overflow-x:auto; }
 }
