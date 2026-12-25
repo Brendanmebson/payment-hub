@@ -57,3 +57,12 @@ button.copy:hover:not(:disabled) { color:var(--fg); background:var(--soft); }
 .chip.ok { color:var(--ok); } .chip.off { color:var(--mut); }
 .hint { font-size:12px; color:var(--mut); margin:6px 2px 0; }
 .cell-actions { white-space:nowrap; }
+
+.howto { margin:16px 0 0; padding:0; }
+.howto > summary { padding:12px 14px; margin:0; font-size:13px; font-weight:600; color:var(--fg); }
+.howto-body { padding:0 14px 14px; font-size:13px; line-height:1.55; }
+.howto-body h3 { font-size:13px; margin:16px 0 4px; }
+.howto-body p { margin:4px 0; }
+.snip { position:relative; margin:6px 0; }
+.snip button.copy { position:absolute; top:8px; right:6px; }
+.snip pre { margin:0; padding-right:70px; }

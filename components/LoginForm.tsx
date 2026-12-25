@@ -30,7 +30,7 @@ export function LoginForm() {
 
     if (step.name === "password") {
       const { ok, data } = await post("/api/admin/login", { password: f.get("password") });
-      if (ok) setStep(data);
+      if (ok) setStep({ ...data, name: data.step });
       else setError(data.error ?? "Something went wrong");
     } else {
       const { ok, data } = await post("/api/admin/login/verify", { pending: step.pending, code: f.get("code") });
@@ -42,7 +42,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={submit} key={step.name}>
+    <form onSubmit={submit} key={step.name} method="post">
       {step.name === "password" ? (
         <>
           <h1>Sign in</h1>

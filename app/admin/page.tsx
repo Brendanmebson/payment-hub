@@ -23,7 +23,11 @@ export default async function Admin() {
 
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
-  const base = host ? `https://${host}` : "https://<your-hub-domain>";
+  // Providers need the PUBLIC address. HUB_PUBLIC_URL wins, then Vercel's production domain, then whatever you are browsing.
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const base = (process.env.HUB_PUBLIC_URL?.trim().replace(/\/+$/, "") || (vercelProd ? `https://${vercelProd}` : host ? `${proto}://${host}` : "https://<your-hub-domain>"));
+  const isLocalBase = /\/\/localhost/.test(base);
   const count = (st: string) => events.filter((e) => e.status === st).length;
   const testCount = events.filter((e) => e.live === false).length;
   const ps = paystackKeys();
@@ -33,6 +37,14 @@ export default async function Admin() {
     { name: "Paystack", url: `${base}/api/webhooks/paystack`, creds: ps, hint: "Paystack → Settings → API Keys & Webhooks (set it for Test and for Live)" },
     { name: "Flutterwave", url: `${base}/api/webhooks/flutterwave`, creds: fw, hint: "Flutterwave → Settings → Webhooks (secret hash = your FLUTTERWAVE_SECRET_HASH_TEST / _LIVE value)" },
   ];
+
+  const t = [...routes.keys()][0] ?? "myapp";
+  const T = t.toUpperCase().replace(/-/g, "_");
+  const snippets = {
+    fw: `// Flutterwave checkout / payment request\ntx_ref: "${t}_" + orderId,   // tag first, then an underscore\n// or, instead of the prefix:\nmeta: { app: "${t}" },`,
+    ps: `// Paystack initialize / checkout\nreference: "${t}_" + orderId,\n// or, instead of the prefix:\nmetadata: { app: "${t}" },`,
+    env: `# Hub env (Vercel) - one tag, two vars\nHUB_APPS=${[...routes.keys(), ...(routes.has("newapp") ? [] : ["newapp"])].join(",")}\nNEWAPP_FORWARD_URL=https://newapp.com/api/internal/payments\nNEWAPP_HUB_SECRET=<32+ random characters>`,
+  };
 
   return (
     <main>
@@ -52,7 +64,35 @@ export default async function Admin() {
       </div>
       {count("unrouted") > 0 && <p className="hint">Unrouted means the payment reference had no app tag, so nothing was forwarded. Start each reference with the app tag, like <code>mailco_123</code>.</p>}
 
+      <details className="card howto">
+        <summary>How to use this hub (tags, where to put them, how to connect an app)</summary>
+        <div className="howto-body">
+          <h3>What it does</h3>
+          <p>Flutterwave and Paystack only let you set one webhook URL. Point both at this hub. The hub reads the <b>tag</b> in each payment, then forwards the event to the right app, signed, with retries.</p>
+
+          <h3>1. Put the tag in every payment your app creates</h3>
+          <p>The tag is the app name (lowercase, like <code>{t}</code>). Put it at the <b>start of the reference</b>, followed by an underscore. No tag means the event shows as <i>Unrouted</i> and goes nowhere.</p>
+          <div className="snip"><CopyButton text={snippets.fw} label="Flutterwave snippet" /><pre className="mono">{snippets.fw}</pre></div>
+          <div className="snip"><CopyButton text={snippets.ps} label="Paystack snippet" /><pre className="mono">{snippets.ps}</pre></div>
+          <p className="hint">Payment links or plans with no reference of your own? Use the meta / metadata <code>app</code> field.</p>
+
+          <h3>2. Tell the hub where that tag goes</h3>
+          <p>In the hub's Vercel env vars (then redeploy). Pattern is <code>&lt;TAG&gt;_FORWARD_URL</code> and <code>&lt;TAG&gt;_HUB_SECRET</code>. Tags with a dash become underscores, like <code>my-app</code> → <code>MY_APP_…</code>.</p>
+          <div className="snip"><CopyButton text={snippets.env} label="env snippet" /><pre className="mono">{snippets.env}</pre></div>
+
+          <h3>3. Receive it in the app</h3>
+          <p>Add a route to the app, copied from <code>examples/verify-hub-signature.ts</code> in this repo. Set its <code>HUB_SECRET</code> to the same value as <code>{T}_HUB_SECRET</code>. It must check the signature, ignore events it already processed (the hub retries), and verify the payment with Flutterwave / Paystack's API before fulfilling an order. Return any 2xx to mark it delivered.</p>
+
+          <h3>4. Set the webhook URL at the provider (once)</h3>
+          <p>Copy the URLs from the <b>Webhook URLs</b> section below. Flutterwave → Settings → Webhooks, Paystack → Settings → API Keys &amp; Webhooks. Do it for both Test and Live mode.</p>
+
+          <h3>5. Check it works</h3>
+          <p>Make a test payment, then look at <b>Last events</b>: <span className="tag delivered">delivered</span> means the app answered 2xx. <span className="tag pending">pending</span> means it will retry. <span className="tag failed">failed</span> means use "Retry now" after fixing the app. <span className="tag unrouted">unrouted</span> means the tag is missing or not in <code>HUB_APPS</code>.</p>
+        </div>
+      </details>
+
       <h2>Webhook URLs</h2>
+      {isLocalBase && <p className="warn">⚠ These use localhost, which Flutterwave and Paystack can't reach. Set HUB_PUBLIC_URL to your Vercel address.</p>}
       <div className="card">
         {webhooks.map((w) => (
           <div className="info" key={w.name}>

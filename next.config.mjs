@@ -1,9 +1,12 @@
+// `next dev` runs React's dev tooling through eval(). Without this the page never hydrates locally and the login form just reloads.
+const dev = process.env.NODE_ENV !== "production";
+
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'", // Next injects inline bootstrap scripts
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`, // Next injects inline bootstrap scripts
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
-  "connect-src 'self'",
+  dev ? "connect-src 'self' ws://localhost:*" : "connect-src 'self'", // dev: hot-reload websocket
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'none'",
