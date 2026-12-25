@@ -163,3 +163,25 @@ table.stack td[data-label="Status"] { min-width:200px; }
 .howto-body ul { margin:6px 0 6px; padding-left:20px; } .howto-body li { margin:4px 0; }
 .aibox { border:1px solid var(--line); border-radius:4px; background:var(--soft); padding:12px 14px; margin:8px 0 14px; font-size:13px; }
 .aibox button.copy { border:1px solid var(--line); background:var(--card); color:var(--fg); margin-left:0; padding:6px 12px; font-size:13px; }
+
+/* Mobile polish: products pages, header links, overflow safety */
+html, body { overflow-x:clip; }
+.pgrid { grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); }
+.stat .n { overflow-wrap:anywhere; }
+.howto-body code, .hint code { word-break:break-word; }
+@media (max-width: 720px) {
+  header a { display:inline-flex; align-items:center; min-height:40px; }
+  .phead { gap:12px; margin-top:18px; }
+  .phead .sub { word-break:break-all; }
+  .pform { padding:14px; }
+  .pform textarea { font-size:16px; padding:11px 12px; }
+  .prow { flex-wrap:wrap; gap:12px; }
+  .filebtn { min-height:40px; padding:10px 14px; margin-bottom:6px; }
+  .pcard { padding:14px; }
+  .aibox { padding:12px; }
+  .aibox button.copy { min-height:40px; padding:10px 14px; width:100%; }
+  .aibox pre { max-height:200px; }
+  .info .k { margin-bottom:-2px; }
+  .snip pre { font-size:11.5px; }
+  h2 { margin-top:26px; }
+}

@@ -39,7 +39,7 @@ export default async function Products() {
               </div>
               {p.description && <p>{p.description}</p>}
               <div className="row">
-                <span className="chip">{mine.length} events</span>
+                <span className="chip">{mine.length} {mine.length === 1 ? "event" : "events"}</span>
                 {n("delivered") > 0 && <span className="chip ok">{n("delivered")} delivered</span>}
                 {n("pending") > 0 && <span className="chip pending">{n("pending")} pending</span>}
                 {n("failed") > 0 && <span className="chip failed">{n("failed")} failed</span>}

@@ -100,20 +100,20 @@ export default async function ProductPage({ params }: { params: Promise<{ tag: s
 
       <h2>Recent events for {product.name || tag}</h2>
       <div className="card scroll">
-        <table>
+        <table className="stack">
           <thead><tr><th>Received</th><th>Event</th><th>Amount</th><th>tx_ref</th><th>Status</th><th /></tr></thead>
           <tbody>
             {mine.slice(0, 30).map((e) => (
               <tr key={e.id}>
-                <td className="mono">{fmt(e.receivedAt)}</td>
-                <td>{e.event}{e.live === false && <span className="tag pending" style={{ marginLeft: 6 }}>test</span>}</td>
-                <td className="mono">{e.amountMinor === undefined ? "–" : money(e.amountMinor, e.currency ?? "")}</td>
-                <td className="mono">{e.txRef || "–"}</td>
-                <td>
+                <td className="mono" data-label="Received">{fmt(e.receivedAt)}</td>
+                <td data-label="Event">{e.event}{e.live === false && <span className="tag pending" style={{ marginLeft: 6 }}>test</span>}</td>
+                <td className="mono" data-label="Amount">{e.amountMinor === undefined ? "–" : money(e.amountMinor, e.currency ?? "")}</td>
+                <td className="mono" data-label="tx_ref">{e.txRef || "–"}</td>
+                <td data-label="Status">
                   <span className={`tag ${e.status}`}>{e.status}</span>
                   {e.lastError && <div className="muted">{e.lastError}</div>}
                 </td>
-                <td>{(e.status === "pending" || e.status === "failed") && <ActionButton url="/api/admin/retry" body={{ id: e.id }} label="Retry now" />}</td>
+                <td className="cell-actions">{(e.status === "pending" || e.status === "failed") && <ActionButton url="/api/admin/retry" body={{ id: e.id }} label="Retry now" />}</td>
               </tr>
             ))}
             {mine.length === 0 && <tr><td colSpan={6} className="muted">Nothing received for this app yet.</td></tr>}

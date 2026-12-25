@@ -64,7 +64,7 @@ export function ProductForm(props: Props) {
   }
 
   return (
-    <form onSubmit={save} className="pform">
+    <form onSubmit={save} className="pform card">
       <div className="prow">
         <ProductIcon tag={props.tag} name={name} icon={icon} size={64} />
         <div>
