@@ -62,7 +62,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         <div><label htmlFor="currency">Currency</label><input id="currency" name="currency" placeholder="NGN" defaultValue={sp.currency} /></div>
         <div>
           <label htmlFor="mode">Mode</label>
-          <select id="mode" name="mode" defaultValue={filters.mode} style={{ font: "inherit", padding: "9px 11px", borderRadius: 6 }}>
+          <select id="mode" name="mode" defaultValue={filters.mode}>
             <option value="live">Live</option><option value="test">Test</option><option value="all">All</option>
           </select>
         </div>
