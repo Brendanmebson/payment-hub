@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CopyButton } from "@/components/CopyButton";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_NAME, isAdmin } from "@/lib/auth";
@@ -20,9 +21,9 @@ function Table({ title, rows, cur, keyLabel }: { title: string; rows: Bucket[]; 
         <tbody>
           {rows.map((b) => (
             <tr key={b.key}>
-              <td className="mono">{keyLabel === "Amount" ? money(Number(b.key), cur) : b.key}</td>
+              <td className="mono">{keyLabel === "Amount" ? money(Number(b.key), cur) : b.key}{keyLabel === "Amount" && <CopyButton text={(Number(b.key) / 100).toFixed(2)} label="amount" />}</td>
               <td>{b.count}</td>
-              <td className="mono">{money(b.totalMinor, cur)}</td>
+              <td className="mono">{money(b.totalMinor, cur)}<CopyButton text={(b.totalMinor / 100).toFixed(2)} label="total" /></td>
             </tr>
           ))}
         </tbody>
@@ -46,6 +47,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
   const rows = await queryPayments(filters);
   const summaries = summarize(rows);
   const failed = rows.filter((p) => !p.ok).length;
+  const host = (await headers()).get("x-forwarded-host") ?? (await headers()).get("host") ?? "<your-hub-domain>";
   const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => typeof v === "string" && v)).toString();
 
   return (
@@ -72,6 +74,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
       <p className="muted">
         Export:{" "}
         <a href={`/api/admin/export?format=csv&${qs}`}>CSV</a> · <a href={`/api/admin/export?format=json&${qs}`}>JSON</a>
+        <CopyButton text={`curl -H "Authorization: Bearer $EXPORT_TOKEN" "https://${host}/api/admin/export?format=json&${qs}"`} label="export command">Copy curl command</CopyButton>
         {" "}· {rows.length} charge events{failed ? `, ${failed} not successful (excluded from totals)` : ""}
       </p>
 
@@ -81,9 +84,9 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         <section key={s.currency}>
           <h2>{s.currency || "(no currency)"}</h2>
           <div className="card" style={{ display: "flex", gap: 32, padding: 16, flexWrap: "wrap" }}>
-            <div><div className="muted">Total</div><strong style={{ fontSize: 22 }}>{money(s.totalMinor, s.currency)}</strong></div>
-            <div><div className="muted">Payments</div><strong style={{ fontSize: 22 }}>{s.count}</strong></div>
-            <div><div className="muted">Average</div><strong style={{ fontSize: 22 }}>{money(s.averageMinor, s.currency)}</strong></div>
+            <div><div className="muted">Total</div><strong style={{ fontSize: 22 }}>{money(s.totalMinor, s.currency)}</strong><CopyButton text={(s.totalMinor / 100).toFixed(2)} label="total" /></div>
+            <div><div className="muted">Payments</div><strong style={{ fontSize: 22 }}>{s.count}</strong><CopyButton text={String(s.count)} label="payment count" /></div>
+            <div><div className="muted">Average</div><strong style={{ fontSize: 22 }}>{money(s.averageMinor, s.currency)}</strong><CopyButton text={(s.averageMinor / 100).toFixed(2)} label="average" /></div>
           </div>
           <div style={{ display: "grid", gap: 16, marginTop: 16, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
             <Table title="By amount: how many payments were exactly this much" rows={s.byAmount} cur={s.currency} keyLabel="Amount" />

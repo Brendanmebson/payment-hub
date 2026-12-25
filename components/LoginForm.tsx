@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CopyButton } from "./CopyButton";
 
 type Step =
   | { name: "password" }
@@ -56,7 +57,7 @@ export function LoginForm() {
               <p className="muted">Scan this with your authenticator app, then enter the 6-digit code it shows.</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={step.qr} alt="QR code for your authenticator app" width={220} height={220} style={{ background: "#fff", borderRadius: 8 }} />
-              <details><summary>Can't scan? Enter the key manually</summary><p className="mono">{step.secret}</p></details>
+              <details><summary>Can't scan? Enter the key manually</summary><p className="mono">{step.secret}<CopyButton text={step.secret} label="setup key" /></p></details>
             </>
           )}
           <label htmlFor="code">Authenticator code</label>
