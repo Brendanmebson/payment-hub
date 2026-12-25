@@ -57,7 +57,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         <Link href="/admin">← Events</Link>
       </header>
 
-      <form method="get" className="card" style={{ display: "flex", gap: 12, flexWrap: "wrap", padding: 16, marginTop: 20, alignItems: "end" }}>
+      <form method="get" className="card filters">
         <div><label htmlFor="from">From (UTC)</label><input id="from" type="date" name="from" defaultValue={sp.from} /></div>
         <div><label htmlFor="to">To (UTC)</label><input id="to" type="date" name="to" defaultValue={sp.to} /></div>
         <div><label htmlFor="app">App</label><input id="app" name="app" placeholder="mailco" defaultValue={sp.app} /></div>
@@ -83,12 +83,12 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
       {summaries.map((s) => (
         <section key={s.currency}>
           <h2>{s.currency || "(no currency)"}</h2>
-          <div className="card" style={{ display: "flex", gap: 32, padding: 16, flexWrap: "wrap" }}>
-            <div><div className="muted">Total</div><strong style={{ fontSize: 22 }}>{money(s.totalMinor, s.currency)}</strong><CopyButton text={(s.totalMinor / 100).toFixed(2)} label="total" /></div>
-            <div><div className="muted">Payments</div><strong style={{ fontSize: 22 }}>{s.count}</strong><CopyButton text={String(s.count)} label="payment count" /></div>
-            <div><div className="muted">Average</div><strong style={{ fontSize: 22 }}>{money(s.averageMinor, s.currency)}</strong><CopyButton text={(s.averageMinor / 100).toFixed(2)} label="average" /></div>
+          <div className="card totals">
+            <div><div className="muted">Total</div><strong className="big">{money(s.totalMinor, s.currency)}</strong><CopyButton text={(s.totalMinor / 100).toFixed(2)} label="total" /></div>
+            <div><div className="muted">Payments</div><strong className="big">{s.count}</strong><CopyButton text={String(s.count)} label="payment count" /></div>
+            <div><div className="muted">Average</div><strong className="big">{money(s.averageMinor, s.currency)}</strong><CopyButton text={(s.averageMinor / 100).toFixed(2)} label="average" /></div>
           </div>
-          <div style={{ display: "grid", gap: 16, marginTop: 16, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
+          <div className="grid-tables">
             <Table title="By amount: how many payments were exactly this much" rows={s.byAmount} cur={s.currency} keyLabel="Amount" />
             <Table title="By app" rows={s.byApp} cur={s.currency} keyLabel="App" />
             <Table title="By channel" rows={s.byChannel} cur={s.currency} keyLabel="Channel" />

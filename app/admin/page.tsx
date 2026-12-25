@@ -111,11 +111,11 @@ export default async function Admin() {
 
       <h2>Routing table</h2>
       <div className="card scroll">
-        <table>
+        <table className="stack">
           <thead><tr><th>Tag</th><th>Forwards to</th></tr></thead>
           <tbody>
             {[...routes.values()].map((r) => (
-              <tr key={r.tag}><td className="mono">{r.tag}<CopyButton text={r.tag} label="tag" /></td><td className="mono">{r.url}<CopyButton text={r.url} label="forward URL" /></td></tr>
+              <tr key={r.tag}><td data-label="Tag" className="mono">{r.tag}<CopyButton text={r.tag} label="tag" /></td><td data-label="Forwards to" className="mono">{r.url}<CopyButton text={r.url} label="forward URL" /></td></tr>
             ))}
             {routes.size === 0 && <tr><td colSpan={2} className="muted">No apps configured.</td></tr>}
           </tbody>
@@ -125,18 +125,18 @@ export default async function Admin() {
 
       <h2>Last {events.length} events</h2>
       <div className="card scroll">
-        <table>
+        <table className="stack">
           <thead><tr><th>Received</th><th>Provider</th><th>Event</th><th>Amount</th><th>App</th><th>tx_ref</th><th>Status</th><th>Tries</th><th /></tr></thead>
           <tbody>
             {events.map((e) => (
               <tr key={e.id}>
-                <td className="mono">{fmt(e.receivedAt)}</td>
-                <td>{e.provider ?? "flutterwave"}</td>
-                <td>{e.event}</td>
-                <td className="mono">{money(e)}{e.amountMinor !== undefined && <CopyButton text={(e.amountMinor / 100).toFixed(2)} label="amount" />}{e.live === false && <span className="tag pending" style={{ marginLeft: 6 }}>test</span>}</td>
-                <td className="mono">{e.tag || "–"}</td>
-                <td className="mono">{e.txRef || "–"}{e.txRef && <CopyButton text={e.txRef} label="reference" />}</td>
-                <td>
+                <td data-label="Received" className="mono">{fmt(e.receivedAt)}</td>
+                <td data-label="Provider">{e.provider ?? "flutterwave"}</td>
+                <td data-label="Event">{e.event}</td>
+                <td data-label="Amount" className="mono">{money(e)}{e.amountMinor !== undefined && <CopyButton text={(e.amountMinor / 100).toFixed(2)} label="amount" />}{e.live === false && <span className="tag pending" style={{ marginLeft: 6 }}>test</span>}</td>
+                <td data-label="App" className="mono">{e.tag || "–"}</td>
+                <td data-label="tx_ref" className="mono">{e.txRef || "–"}{e.txRef && <CopyButton text={e.txRef} label="reference" />}</td>
+                <td data-label="Status">
                   <span className={`tag ${e.status}`}>{e.status}</span>
                   {e.lastError && <div className="muted">{e.lastError}</div>}
                   {e.status === "pending" && <div className="muted">next {fmt(e.nextAttemptAt)}</div>}
@@ -149,8 +149,8 @@ export default async function Admin() {
                     <pre className="mono">{e.body}</pre>
                   </details>
                 </td>
-                <td>{e.attempts}</td>
-                <td>{(e.status === "pending" || e.status === "failed") && <ActionButton url="/api/admin/retry" body={{ id: e.id }} label="Retry now" />}</td>
+                <td data-label="Tries">{e.attempts}</td>
+                <td className="cell-actions">{(e.status === "pending" || e.status === "failed") && <ActionButton url="/api/admin/retry" body={{ id: e.id }} label="Retry now" />}</td>
               </tr>
             ))}
             {events.length === 0 && <tr><td colSpan={9} className="muted">Nothing received yet.</td></tr>}

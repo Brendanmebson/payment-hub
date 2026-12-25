@@ -66,3 +66,64 @@ button.copy:hover:not(:disabled) { color:var(--fg); background:var(--soft); }
 .snip { position:relative; margin:6px 0; }
 .snip button.copy { position:absolute; top:8px; right:6px; }
 .snip pre { margin:0; padding-right:70px; }
+
+/* Layout helpers (replace former inline styles) */
+.filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:0 12px; padding:4px 16px 16px; margin-top:20px; align-items:end; }
+.filters button { margin-top:14px; }
+.totals { display:flex; gap:16px 32px; padding:16px; flex-wrap:wrap; }
+.totals .big { font-size:22px; }
+.grid-tables { display:grid; gap:16px; margin-top:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+body { -webkit-text-size-adjust:100%; }
+main { padding-left:max(20px,env(safe-area-inset-left)); padding-right:max(20px,env(safe-area-inset-right)); }
+img { max-width:100%; }
+
+/* Tablet and down */
+@media (max-width: 900px) {
+  main { padding-top:22px; }
+  .info .k { width:100%; }
+}
+
+/* Phones */
+@media (max-width: 720px) {
+  main { padding:18px 14px 56px; padding-left:max(14px,env(safe-area-inset-left)); padding-right:max(14px,env(safe-area-inset-right)); }
+  header { flex-wrap:wrap; gap:10px 14px; }
+  header h1 { flex:1 1 100%; margin-right:0; }
+  .stats { grid-template-columns:repeat(2,1fr); gap:10px; }
+  .stat { padding:12px 14px; }
+  .stat .n { font-size:21px; }
+  .info { padding:12px; }
+  .howto > summary { padding:12px; }
+  .howto-body { padding:0 12px 12px; }
+  .login { margin:6vh auto 0; padding:22px; }
+  .snip pre { padding-right:12px; padding-top:34px; }
+  .snip button.copy { top:6px; }
+  .totals .big { font-size:20px; }
+
+  /* Touch targets, and 16px inputs so iOS doesn't zoom on focus */
+  input,select { font-size:16px; padding:11px 12px; }
+  button { padding:10px 14px; min-height:40px; }
+  button.copy { padding:6px 10px; min-height:32px; margin-left:4px; }
+  summary { padding:4px 0; }
+
+  /* Wide tables become stacked cards */
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; width:100%; }
+  table.stack thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  table.stack tr { padding:8px 14px; border-bottom:1px solid var(--line); }
+  table.stack tr:last-child { border-bottom:0; }
+  table.stack td { position:relative; padding:6px 0 6px 96px; border:0; min-width:0; }
+  table.stack td[data-label]::before { content:attr(data-label); position:absolute; left:0; top:6px; width:84px; color:var(--mut); font-size:12px; font-weight:500; line-height:1.55; }
+  table.stack td[colspan] { padding-left:0; }
+  table.stack td.cell-actions { padding-left:0; padding-top:8px; }
+  table.stack td.cell-actions:empty { display:none; }
+  .scroll { overflow-x:visible; }
+  .card.scroll:has(table:not(.stack)) { overflow-x:auto; }
+}
+
+@media (max-width: 380px) {
+  .stats { grid-template-columns:1fr 1fr; }
+  .stat .n { font-size:19px; }
+  table.stack td { padding-left:80px; }
+  table.stack td[data-label]::before { width:70px; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
