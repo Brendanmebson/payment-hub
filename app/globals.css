@@ -194,3 +194,19 @@ html, body { overflow-x:clip; }
 
 .install { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); max-width:460px; margin:0 auto; display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--card); border:1px solid var(--line); border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,.18); z-index:50; }
 .install span { flex:1; font-size:13px; }
+
+/* Public landing page */
+.lp nav { display:flex; gap:18px; font-size:13px; } .lp nav a { color:var(--mut); } .lp nav a:hover { color:var(--fg); text-decoration:none; }
+.lp .hero { padding:64px 0 24px; max-width:720px; }
+.lp .hero h2 { font-size:clamp(30px,6vw,48px); line-height:1.1; letter-spacing:-.03em; margin:0 0 16px; color:var(--fg); text-transform:none; font-weight:650; }
+.lp .eyebrow { color:var(--acc); font-weight:600; font-size:13px; margin:0 0 12px; }
+.lp .lede { font-size:17px; color:var(--mut); margin:0 0 24px; }
+.lp .cta { display:inline-block; padding:10px 18px; border-radius:4px; background:var(--acc); color:var(--acc-fg); font-weight:600; }
+.lp .cta:hover { background:var(--fg); color:var(--bg); text-decoration:none; }
+.lp .steps, .lp .features { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+.lp .steps li, .lp .features li { padding:16px; display:flex; flex-direction:column; gap:6px; }
+.lp .steps { counter-reset:step; } .lp .steps li::before { counter-increment:step; content:counter(step); color:var(--acc); font-weight:700; }
+.lp .faq { display:grid; gap:8px; max-width:760px; }
+.lp .faq details { padding:12px 16px; } .lp .faq summary { color:var(--fg); font-size:14px; font-weight:600; margin:0; }
+.lp .faq p { margin:8px 0 0; color:var(--mut); }
+.lp footer { margin-top:56px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; }
